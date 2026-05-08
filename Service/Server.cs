@@ -49,7 +49,11 @@ namespace BattleSnake.Service {
         public static JsonSerializerSettings DefaultSerializerSettings {
             get {
                 var opt = new JsonSerializerSettings();
-                opt.MissingMemberHandling = MissingMemberHandling.Error;
+                // v1 BattleSnake API sends fields the model does not declare
+                // (latency, length, head, shout, customizations, squad on Snake;
+                // ruleset, map, timeout, source on Game). Ignore them rather
+                // than rejecting the request with 503.
+                opt.MissingMemberHandling = MissingMemberHandling.Ignore;
                 opt.ContractResolver = new ServerContractResolver();
                 return opt;
             }
@@ -82,10 +86,22 @@ namespace BattleSnake.Service {
                     if (reader != null) reader.Dispose();
                 }
 
-                // Expecting fragments
-                // 0: /
-                // 1: <name>/
-                // 2: <method>
+                // v1 info endpoint: GET /<name> -> 2 segments ("/", "<name>")
+                if (segments.Length == 2 && segments[0] == "/") {
+                    var infoName = segments[1].TrimEnd('/') + "/";
+                    ISnakeServiceController infoController;
+                    if (!endpoints.TryGetValue(infoName, out infoController)) {
+                        throw new StopServingException(404);
+                    }
+                    var infoJson = JsonConvert.SerializeObject(new ResponseInfo());
+                    ReplyJson(ctx.Response, 200, infoJson);
+                    return;
+                }
+
+                // Method endpoints: /<name>/<method> -> 3 segments
+                //   0: /
+                //   1: <name>/
+                //   2: <method>
                 if (segments.Length != 3 || segments[0] != "/") {
                     throw new StopServingException(404);
                 }
