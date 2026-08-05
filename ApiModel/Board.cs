@@ -1,6 +1,6 @@
 /**
  *  BattleSnake 2019 submission, AI program for multi agent snake game
- *  Copyright (C) 2019 Maximilian Schier, Frederick Schubert and Niclas Wüstenbecker
+ *  Copyright (C) 2019 Maximilian Schier, Frederick Schubert and Niclas WÃ¼stenbecker
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
